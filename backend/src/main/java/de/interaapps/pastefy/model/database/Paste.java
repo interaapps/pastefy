@@ -1,6 +1,7 @@
 package de.interaapps.pastefy.model.database;
 
 import de.interaapps.pastefy.Pastefy;
+import de.interaapps.pastefy.exceptions.HTTPException;
 import de.interaapps.pastefy.exceptions.NotFoundException;
 import de.interaapps.pastefy.exceptions.PastePrivateException;
 import de.interaapps.pastefy.model.database.algorithm.PublicPasteEngagement;
@@ -229,6 +230,37 @@ public class Paste extends Model {
         Pastefy.getInstance().executeAsync(() -> ElasticPaste.updateTags(this));
     }
 
+    /**
+     * Canonical way to replace a paste's tags. Used by both create and edit so
+     * tag counts and the Elastic index stay consistent in both paths.
+     */
+    public void setTags(List<String> tags) {
+        if (tags == null) return;
+
+        List<String> requested = tags.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+        List<String> current = getTags();
+
+        requested.stream()
+                .filter(tag -> !current.contains(tag))
+                .forEach(this::addTag);
+
+        boolean removedAny = false;
+        for (String tag : current) {
+            if (!requested.contains(tag)) {
+                Repo.get(PasteTag.class).where("paste", key).where("tag", tag).delete();
+                TagListing.updateCount(tag);
+                removedAny = true;
+            }
+        }
+
+        if (removedAny) {
+            Pastefy.getInstance().executeAsync(() -> ElasticPaste.updateTags(this));
+        }
+    }
+
     public Visibility getVisibility() {
         return visibility == null ? Visibility.UNLISTED : visibility;
     }
@@ -283,6 +315,24 @@ public class Paste extends Model {
 
     public void setExpireAt(String timeString) {
         this.expireAt = Timestamp.valueOf(timeString);
+    }
+
+    public void setExpireAt(Timestamp expireAt) {
+        this.expireAt = expireAt;
+    }
+
+    /**
+     * Parses a user-supplied expireAt timestamp. Returns null for absent/short
+     * values (preserving the previous lenient behavior) and rejects malformed
+     * timestamps with a 400 instead of letting Timestamp.valueOf throw a 500.
+     */
+    public static Timestamp parseExpireAt(String timeString) {
+        if (timeString == null || timeString.length() < 16) return null;
+        try {
+            return Timestamp.valueOf(timeString);
+        } catch (IllegalArgumentException e) {
+            throw new HTTPException(400, "Invalid expireAt timestamp: " + timeString);
+        }
     }
 
     public Type getType() {
