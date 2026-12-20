@@ -8,7 +8,6 @@ import de.interaapps.pastefy.exceptions.PermissionsDeniedException;
 import de.interaapps.pastefy.helper.RequestHelper;
 import de.interaapps.pastefy.model.database.*;
 import de.interaapps.pastefy.model.database.algorithm.PublicPasteEngagement;
-import de.interaapps.pastefy.model.database.algorithm.TagListing;
 import de.interaapps.pastefy.model.queryparams.PasteQueryParameters;
 import de.interaapps.pastefy.model.requests.paste.AddFriendToPasteRequest;
 import de.interaapps.pastefy.model.requests.paste.CreatePasteRequest;
@@ -32,6 +31,7 @@ import org.javawebstack.http.router.router.annotation.verbs.Put;
 import org.javawebstack.orm.Repo;
 import org.javawebstack.orm.query.Query;
 
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -56,7 +56,7 @@ public class PasteController extends HttpController {
         if (user != null) {
             paste.setUserId(user.getId());
 
-            if (folder != null && folder.getUserId().equals(user.getId()))
+            if (folder != null && user.getId().equals(folder.getUserId()))
                 paste.setFolder(folder);
         }
 
@@ -78,18 +78,14 @@ public class PasteController extends HttpController {
         }
 
 
-        if (request.expireAt != null && request.expireAt.length() >= 16) {
-            paste.setExpireAt(request.expireAt);
+        Timestamp expireAt = Paste.parseExpireAt(request.expireAt);
+        if (expireAt != null) {
+            paste.setExpireAt(expireAt);
         }
 
         paste.save();
 
-
-        if (request.tags != null) {
-            for (String tag : request.tags) {
-                paste.addTag(tag);
-            }
-        }
+        paste.setTags(request.tags);
 
         response.success = true;
         response.paste = PasteResponse.create(paste, exchange, user);
@@ -150,8 +146,11 @@ public class PasteController extends HttpController {
                 paste.setTitle(request.title);
             if (request.content != null)
                 paste.setContent(request.content);
-            if (request.folder != null)
-                paste.setFolder(request.folder);
+            if (request.folder != null) {
+                Folder folder = Repo.get(Folder.class).where("key", request.folder).first();
+                if (folder != null && (user.getId().equals(folder.getUserId()) || user.type == User.Type.ADMIN))
+                    paste.setFolder(folder);
+            }
             if (request.type != null)
                 paste.setType(request.type);
             if (request.encrypted != null)
@@ -159,23 +158,12 @@ public class PasteController extends HttpController {
             if (request.visibility != null)
                 paste.setVisibility(request.visibility);
 
-            if (request.expireAt != null && request.expireAt.length() >= 16) {
-                paste.setExpireAt(request.expireAt);
+            Timestamp expireAt = Paste.parseExpireAt(request.expireAt);
+            if (expireAt != null) {
+                paste.setExpireAt(expireAt);
             }
 
-            if (request.tags != null) {
-                List<String> tags = paste.getTags();
-                request.tags.stream().filter(t -> !tags.contains(t)).forEach(tag -> {
-                    PasteTag pTag = new PasteTag();
-                    pTag.paste = paste.getKey();
-                    pTag.tag = tag;
-                    pTag.save();
-                    TagListing.updateCount(pTag.tag);
-                });
-                tags.stream().filter(t -> !request.tags.contains(t)).forEach(t -> {
-                    Repo.get(PasteTag.class).where("paste", paste.getKey()).where("tag", t).delete();
-                });
-            }
+            paste.setTags(request.tags);
 
             paste.save();
             response.success = true;

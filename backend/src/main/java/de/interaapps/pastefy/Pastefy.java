@@ -286,9 +286,13 @@ public class Pastefy {
         if (!pluginsFolder.exists() || !pluginsFolder.isDirectory())
             return;
 
-        for (File file : pluginsFolder.listFiles()) {
+        File[] pluginEntries = pluginsFolder.listFiles();
+        if (pluginEntries == null)
+            return;
+
+        for (File file : pluginEntries) {
             File pluginFolder = new File(file.getPath());
-            if (!pluginsFolder.exists() || !pluginsFolder.isDirectory())
+            if (!pluginFolder.isDirectory())
                 continue;
 
             try {
@@ -359,7 +363,7 @@ public class Pastefy {
             }
 
         } catch (ORMConfigurationException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Failed to configure database models", e);
         }
 
         getBackendPlugins().forEach(PastefyBackendPlugin::setupModels);
@@ -563,8 +567,8 @@ public class Pastefy {
 
             homeHTML = homeHTML
                     .replace("/*PASTEFY_PLUGINS*/", registerPlugins.toString())
-                    .replaceAll("<!--CUSTOM_HEADERS-->", customHeaders)
-                    .replaceAll("<!--CUSTOM_BODY-->", customBody);
+                    .replace("<!--CUSTOM_HEADERS-->", customHeaders)
+                    .replace("<!--CUSTOM_BODY-->", customBody);
         } catch (RuntimeException e) {
             e.printStackTrace();
         }
