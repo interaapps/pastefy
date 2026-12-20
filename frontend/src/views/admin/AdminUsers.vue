@@ -146,7 +146,7 @@ const getUserTypeSeverity = (type: UserType) => {
       />
     </div>
 
-    <ErrorContainer v-if="error" :error="error as any" />
+    <ErrorContainer v-if="error" :error="error" />
     <LoadingContainer v-else-if="isLoading" class="flex items-center justify-center p-3" />
     <div v-else-if="users" class="flex flex-col gap-3">
       <div

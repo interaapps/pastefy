@@ -89,7 +89,9 @@ const localeAliases: Record<string, SupportedLocale> = {
   kmr: 'kmr',
 }
 
-const localeLoaders: Partial<Record<SupportedLocale, () => Promise<{ default: any }>>> = {
+const localeLoaders: Partial<
+  Record<SupportedLocale, () => Promise<{ default: Record<string, unknown> }>>
+> = {
   de: () => import('@/locales/de.json'),
   pt: () => import('@/locales/pt.json'),
   es: () => import('@/locales/es.json'),

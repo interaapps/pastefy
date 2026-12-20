@@ -58,7 +58,7 @@ const {
 
       <Button type="submit" :label="$t('folder.create')" :loading="isLoading" />
 
-      <ErrorContainer v-if="error" :error="error as any" />
+      <ErrorContainer v-if="error" :error="error" />
     </form>
   </Dialog>
 </template>

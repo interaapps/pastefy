@@ -2,7 +2,7 @@
 import Dialog from 'primevue/dialog'
 import Checkbox from 'primevue/checkbox'
 import Highlighted from '@/components/Highlighted.vue'
-import { computed, type Ref, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 const props = defineProps<{
   pasteId: string

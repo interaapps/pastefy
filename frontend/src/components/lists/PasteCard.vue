@@ -36,7 +36,7 @@ const pasteContents = computed(() => {
 const config = useConfig()
 const getCopyContents = async () => {
   return await fetch(
-    `${(import.meta.env.VITE_APP_BASE_Url as string) || ''}/${props.paste.id}/raw`,
+    `${(import.meta.env.VITE_APP_BASE_URL as string) || ''}/${props.paste.id}/raw`,
     {
       headers: {
         Authorization: `Bearer ${config.value.apiKey}`,

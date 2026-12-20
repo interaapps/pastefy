@@ -169,7 +169,7 @@ defineExpose({ openDialog, openLineComment })
     <Divider />
 
     <div class="px-6 py-1">
-      <ErrorContainer v-if="submitError" class="mt-3" :error="submitError as any" />
+      <ErrorContainer v-if="submitError" class="mt-3" :error="submitError" />
       <LoadingContainer v-if="isLoading" class="mt-4" />
       <div v-else-if="comments?.length" class="mt-4 flex max-h-[60vh] flex-col gap-4 overflow-auto">
         <PasteCommentItem
@@ -191,7 +191,7 @@ defineExpose({ openDialog, openLineComment })
           :next-disabled="comments.length < pageLimit"
         />
       </div>
-      <ErrorContainer v-else-if="error" class="mt-3" :error="error as any" />
+      <ErrorContainer v-else-if="error" class="mt-3" :error="error" />
       <p v-else class="mt-3 text-sm text-neutral-500">{{ $t('comments.empty') }}</p>
     </div>
   </Drawer>
@@ -216,7 +216,7 @@ defineExpose({ openDialog, openLineComment })
 
       <Divider />
       <div class="p-4 pt-0">
-        <ErrorContainer v-if="lineCommentsError" class="mt-3" :error="lineCommentsError as any" />
+        <ErrorContainer v-if="lineCommentsError" class="mt-3" :error="lineCommentsError" />
         <LoadingContainer v-else-if="lineCommentsLoading" class="mt-3" />
         <div
           v-else-if="lineComments.length"

@@ -153,7 +153,7 @@ const { isLoading, error } = useAsyncState(async () => {
 </script>
 
 <template>
-  <ErrorContainer v-if="error" :error="error as any" />
+  <ErrorContainer v-if="error" :error="error" />
   <LoadingContainer v-else-if="isLoading" class="flex items-center justify-center p-3" />
 
   <main v-else-if="paste?.encrypted && !decrypted" class="mx-auto max-w-[42rem]">

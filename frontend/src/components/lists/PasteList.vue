@@ -64,7 +64,7 @@ watch(
 </script>
 
 <template>
-  <ErrorContainer v-if="error" :error="error as any" />
+  <ErrorContainer v-if="error" :error="error" />
   <LoadingContainer v-else-if="isLoading" />
   <section v-else-if="pastes" class="mx-auto w-full max-w-[1200px] space-y-5">
     <div v-if="pastes.length" class="flex flex-col gap-4">

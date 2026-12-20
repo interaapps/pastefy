@@ -41,7 +41,7 @@ const download = async () => {
   try {
     const safeName = (fileName.value || 'diagram').replace(/[^a-zA-Z0-9-_]+/g, '-')
     if (format.value === 'svg') {
-      const dataUrl = await (domtoimage as any).toSvg(node, {
+      const dataUrl = await domtoimage.toSvg(node, {
         bgcolor: background.value,
         style: {
           transform: `scale(${scale.value})`,

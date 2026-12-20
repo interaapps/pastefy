@@ -25,7 +25,7 @@ const {
 }, undefined)
 </script>
 <template>
-  <ErrorContainer v-if="error" :error="error as any" />
+  <ErrorContainer v-if="error" :error="error" />
   <LoadingContainer v-else-if="isLoading" class="flex items-center justify-center p-3" />
   <div v-else-if="stats">
     <div
