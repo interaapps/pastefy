@@ -69,8 +69,8 @@ See [Self-Hosting](https://docs.pastefy.app/self-hosting/index.html) for more op
 ```bash
 git clone https://github.com/interaapps/pastefy.git
 cd pastefy/frontend
-npm run install
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 cd ../backend
 mvn clean package
 cd ..
@@ -78,6 +78,7 @@ cp .env.example .env
 nano .env
 java -jar backend/target/backend.jar
 ```
+> **Note:** The canonical `.env.example` is the one in the repository root (the backend reads `.env` from the working directory you start it from). `backend/.env.example` is intentionally empty — don't copy that one. The frontend build outputs into `backend/src/main/resources/static`, which is what `mvn package` bundles into the jar.
 Using intelliJ? Look at [Develop](#Develop)
 
 ## Configuration
@@ -108,17 +109,33 @@ OAUTH2_CUSTOM_USERINFO_ENDPOINT=https://accounts.interaapps.de/api/v2/oidc/useri
 
 #### Build frontend into the backend
 ```bash
-# You might want to build the frontend
+# Build the production frontend into backend/src/main/resources/static
 cd frontend
-npm build prod
+pnpm install --frozen-lockfile
+pnpm run build
 ```
+This runs the type check (`vue-tsc`) and the Vite production build. The Docker image uses npm (`Dockerfile`), so if you change dependencies, keep `package-lock.json` and `pnpm-lock.yaml` in sync.
 
-#### Frontend
-Run the backend (On port 1337) and then go to the frontend and run
+#### Frontend (dev server)
+Run the backend (on port 1337, see `.env.example`), then start the Vite dev server. There is no dev proxy configured, so point the API client at the backend via `VITE_APP_BASE_URL` (create `frontend/.env.local`):
+```properties
+VITE_APP_BASE_URL=http://localhost:1337
+```
 ```bash
 cd frontend
-npm run serve
+pnpm run dev
 ```
+
+#### Checks before submitting a PR
+```bash
+cd frontend
+pnpm run type-check   # vue-tsc
+pnpm run lint         # eslint (add --fix only to auto-fix formatting)
+pnpm run build        # type-check + production build
+cd ../backend
+mvn -q compile        # requires JDK 17+
+```
+
 
 We are using IntelliJ Idea and Visual Studio code.
 
