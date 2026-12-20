@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import InputText from 'primevue/inputtext'
 
-const page = defineModel<number>('page', {
+defineModel<number>('page', {
   required: true,
 })
 

@@ -18,11 +18,8 @@ import ToastService from 'primevue/toastservice'
 import Tooltip from 'primevue/tooltip'
 import ConfirmationService from 'primevue/confirmationservice'
 import { ViewTransitionsPlugin } from 'vue-view-transitions'
-// @ts-ignore
 import VAnimateCss from 'v-animate-css'
 
-// eslint-disable-next-line
-// @ts-ignore
 import vue3Shortkey from 'vue3-shortkey'
 
 import { useAppInfoStore } from '@/stores/app-info.ts'
@@ -55,6 +52,17 @@ declare global {
 
 export const client = axios.create({
   baseURL: (import.meta.env.VITE_APP_BASE_URL as string) || undefined,
+})
+
+client.interceptors.response.use((response) => {
+  if (typeof response.data === 'string') {
+    try {
+      response.data = JSON.parse(response.data)
+    } catch {
+      // Not JSON — leave the string response untouched.
+    }
+  }
+  return response
 })
 export const app = createApp(App)
 
@@ -105,17 +113,6 @@ app.mount('#app')
 
 const currentUserStore = useCurrentUserStore()
 const config = useConfig()
-
-client.interceptors.response.use((response) => {
-  if (typeof response.data === 'string') {
-    try {
-      response.data = JSON.parse(response.data)
-    } catch (e) {
-      console.log(e)
-    }
-  }
-  return response
-})
 
 client.defaults.headers.common = { Accept: `application/json` }
 if (config.value?.apiKey) {

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
-import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'

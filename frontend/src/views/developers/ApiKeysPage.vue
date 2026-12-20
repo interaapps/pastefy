@@ -101,7 +101,7 @@ const clipboard = useClipboard()
       >
         <TabPanel value="apikeys" :pt="{ root: 'p-0' }">
           <div class="flex flex-col gap-2">
-            <ErrorContainer v-if="error" :error="error as any" />
+            <ErrorContainer v-if="error" :error="error" />
             <LoadingContainer v-else-if="isLoading" />
             <div v-else class="flex flex-col gap-2">
               <div
@@ -148,7 +148,7 @@ const clipboard = useClipboard()
                 class="text-white"
               />
             </div>
-            <ErrorContainer v-if="creationError" :error="creationError as any" />
+            <ErrorContainer v-if="creationError" :error="creationError" />
           </div>
         </TabPanel>
         <TabPanel value="oauth2apps"></TabPanel>

@@ -9,15 +9,12 @@ import ScreenshotPaste from '@/components/modals/ScreenshotPaste.vue'
 import QRModal from '@/components/modals/QRModal.vue'
 import { computed, ref, useTemplateRef } from 'vue'
 import type { PopoverMethods } from 'primevue'
-import { useClipboard } from '@vueuse/core'
 import CopyButton from '@/components/CopyButton.vue'
 import { findFromFileName } from '@/utils/lang-replacements.ts'
 import { resolveSharePreviewType } from '@/utils/share-preview.ts'
 
 const pasteEmbedOpened = ref(false)
 const pasteScreenshotOpened = ref(false)
-
-const clipboard = useClipboard()
 
 const props = defineProps<{
   paste: Paste
@@ -28,7 +25,6 @@ const props = defineProps<{
 }>()
 
 const pasteUrl = computed(() => `${origin}/${props.paste?.id}`)
-const shareModesUrl = computed(() => `${origin}/${props.paste?.id}/share-modes`)
 
 const markdownParts = computed(() => {
   if (props.paste?.type !== 'MULTI_PASTE') return []

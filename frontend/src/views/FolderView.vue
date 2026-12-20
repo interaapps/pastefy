@@ -50,7 +50,7 @@ const deleteFolder = () => {
 
 <template>
   <main class="mx-auto w-full max-w-[1200px]">
-    <ErrorContainer v-if="error" :error="error as any" />
+    <ErrorContainer v-if="error" :error="error" />
     <LoadingContainer v-else-if="isLoading" class="flex items-center justify-center p-3" />
     <div v-else-if="folder">
       <div class="mb-6 flex items-center justify-between">

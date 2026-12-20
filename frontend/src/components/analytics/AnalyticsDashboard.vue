@@ -484,7 +484,7 @@ onMounted(fetchAnalytics)
       </Popover>
     </div>
 
-    <ErrorContainer v-if="error" :error="error as any" />
+    <ErrorContainer v-if="error" :error="error" />
     <LoadingContainer
       v-else-if="loading && !summary"
       class="flex items-center justify-center p-3"

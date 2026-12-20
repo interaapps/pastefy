@@ -270,7 +270,7 @@ const averageAiSeverity = computed(() => {
   <div v-if="appInfo.appInfo?.login_required_for_read && !currentUser.user">
     <span class="block text-center text-neutral-500">{{ $t('paste.loginReadRequired') }}</span>
   </div>
-  <ErrorContainer v-else-if="error" :error="error as any" />
+  <ErrorContainer v-else-if="error" :error="error" />
   <LoadingContainer v-else-if="isLoading" />
   <main v-else-if="paste?.encrypted && !decrypted" class="flex flex-col items-center gap-3">
     <form

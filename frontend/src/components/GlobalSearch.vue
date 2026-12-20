@@ -262,7 +262,7 @@ const openFullPageSearch = async () => {
         </div>
       </div>
       <div class="flex flex-col gap-1 overflow-auto overflow-x-hidden p-3 pt-0">
-        <ErrorContainer v-if="error" :error="error as any" />
+        <ErrorContainer v-if="error" :error="error" />
         <LoadingContainer v-else-if="isLoading" class="h-full" />
         <template v-for="(paste, index) of pastes" :key="index">
           <div class="mt-3 grid grid-cols-4 gap-3" v-if="paste === 'TAGS'" v-show="tags?.length">

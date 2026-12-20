@@ -10,10 +10,19 @@ const escapeHtml = (str: string) => {
     .replace(/'/g, '&#039;')
 }
 
+// Languages are registered by side-effect imports in highlight-imports.ts, which
+// run before any component calls highlight(). Cache the set lazily on first use
+// instead of rebuilding it (three listLanguages() calls) for every paste.
+let knownLanguages: Set<string> | undefined
+
+function isKnownLanguage(lang: string): boolean {
+  if (!knownLanguages) knownLanguages = new Set(hljs.listLanguages())
+  return knownLanguages.has(lang)
+}
+
 export function highlight(contents: string, lang?: string, maxLength = 25000): string {
   if (contents.length < maxLength) {
-    console.log({ a: lang, b: hljs.listLanguages(), lang, l: hljs.listLanguages() })
-    if (lang && hljs.listLanguages().includes(lang)) {
+    if (lang && isKnownLanguage(lang)) {
       return hljs.highlight(contents, {
         language: lang,
       }).value
